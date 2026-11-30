@@ -2004,7 +2004,9 @@ end
     end
     pacing_elapsed = time() - pacing_started
     @test pacing_elapsed >= 0.07
-    @test paced_worker.model.simulated_seconds_per_wall_second <= 2.0
+    # Measure acknowledged progress over the same wall-clock window.
+    # The per-step diagnostic EMA can spike after a slow frame.
+    @test previous_paced_time / pacing_elapsed <= 2.0
     close!(paced_worker)
 end
 
